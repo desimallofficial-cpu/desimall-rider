@@ -1,4 +1,4 @@
-window.DESIMALL_RIDER_BUILD='v0.31.6';
+window.DESIMALL_RIDER_BUILD='v0.33.1';
 const RiderDashboard = {
   key: 'desimall_rider_session',
   session: {},
@@ -113,6 +113,7 @@ const RiderDashboard = {
 
 
   validCoordinate(lat, lon) {
+    if (lat == null || lon == null || String(lat).trim() === '' || String(lon).trim() === '') return false;
     const a=Number(lat), b=Number(lon);
     return Number.isFinite(a) && Number.isFinite(b) &&
       Math.abs(a) <= 90 && Math.abs(b) <= 180 &&
@@ -668,10 +669,10 @@ const RiderDashboard = {
   currentTrackableTezOrder() {
     return this.orders.find(o => {
       const status = String(o.RiderStatus || '').toLowerCase();
-      const rawMode = String(o.FulfillmentMode || '').toLowerCase();
+      const rawMode = String(o.FulfillmentMode || 'marketplace').trim().toLowerCase();
       const mapMode =
         o.IsTez === true ||
-        ['tez','food','service','services','try-on','try_on','tryon'].includes(rawMode);
+        ['marketplace','tez','food','restaurant','service','services','try-on','try_on','tryon'].includes(rawMode);
 
       return mapMode &&
         /pickup assigned|pickup accepted|picked up|on the way|reached customer/.test(status);
@@ -697,10 +698,10 @@ const RiderDashboard = {
         navigator.geolocation.clearWatch(this.geoWatchId);
         this.geoWatchId = null;
       }
-      this.setGpsStatus('No active Tez delivery');
+      this.setGpsStatus('No active delivery');
       if (typeof startGpsBtn !== 'undefined') {
         startGpsBtn.disabled = true;
-        startGpsBtn.innerHTML = '<i class="fa-solid fa-location-dot"></i> No Tez delivery';
+        startGpsBtn.innerHTML = '<i class="fa-solid fa-location-dot"></i> No active delivery';
       }
       return;
     }
@@ -732,7 +733,7 @@ const RiderDashboard = {
     const order = this.currentTrackableTezOrder();
 
     if (!order) {
-      this.setGpsStatus('No active Tez delivery', 'error');
+      this.setGpsStatus('No active delivery', 'error');
       return;
     }
 
